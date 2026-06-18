@@ -1,0 +1,1 @@
+- [wagmi SSR context bug](wagmi-ssr-context.md) — `ssr:true` without `cookieToInitialState` causes hydration mismatch; all Web3 hooks return default values on fresh load.

@@ -48,8 +48,6 @@ export const wagmiConfig = getDefaultConfig({
       wallets: [rainbowWallet, coinbaseWallet, walletConnectWallet],
     },
   ],
-  // Persist connection across page refreshes via localStorage
-  ssr: true,
 });
 
 // ─── Supported chain IDs (for wrong-network detection) ────

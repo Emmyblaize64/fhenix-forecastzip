@@ -54,9 +54,7 @@ const wagmiConfig = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_mod
                 __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f40$rainbow$2d$me$2f$rainbowkit$2f$dist$2f$wallets$2f$walletConnectors$2f$chunk$2d$VQZJAF5N$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["walletConnectWallet"]
             ]
         }
-    ],
-    // Persist connection across page refreshes via localStorage
-    ssr: true
+    ]
 });
 const COFHE_SUPPORTED_CHAIN_IDS = [
     __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$viem$2f$_esm$2f$chains$2f$definitions$2f$sepolia$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["sepolia"].id,
