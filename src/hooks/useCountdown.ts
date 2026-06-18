@@ -11,13 +11,26 @@ interface CountdownResult {
   formatted: string;
 }
 
+const LOADING: CountdownResult = {
+  hours: 0,
+  minutes: 0,
+  seconds: 0,
+  isExpired: false,
+  formatted: "--:--",
+};
+
 export function useCountdown(isoDate: string): CountdownResult {
-  const [now, setNow] = useState(() => new Date());
+  // null on the server / before hydration — avoids SSR mismatch
+  const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
+    setNow(new Date());
     const interval = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(interval);
   }, []);
+
+  // Return a stable placeholder until the client clock is available
+  if (now === null) return LOADING;
 
   const target = new Date(isoDate);
   const isExpired = isPast(target);

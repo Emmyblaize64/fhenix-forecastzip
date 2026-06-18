@@ -271,12 +271,23 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$date$2d$fns$
 "use client";
 ;
 ;
+const LOADING = {
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+    isExpired: false,
+    formatted: "--:--"
+};
 function useCountdown(isoDate) {
-    const [now, setNow] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(()=>new Date());
+    // null on the server / before hydration — avoids SSR mismatch
+    const [now, setNow] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        setNow(new Date());
         const interval = setInterval(()=>setNow(new Date()), 1000);
         return ()=>clearInterval(interval);
     }, []);
+    // Return a stable placeholder until the client clock is available
+    if (now === null) return LOADING;
     const target = new Date(isoDate);
     const isExpired = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$date$2d$fns$2f$isPast$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["isPast"])(target);
     if (isExpired) {

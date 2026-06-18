@@ -309,13 +309,20 @@ var _s = __turbopack_context__.k.signature();
 "use client";
 ;
 ;
+const LOADING = {
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+    isExpired: false,
+    formatted: "--:--"
+};
 function useCountdown(isoDate) {
     _s();
-    const [now, setNow] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])({
-        "useCountdown.useState": ()=>new Date()
-    }["useCountdown.useState"]);
+    // null on the server / before hydration — avoids SSR mismatch
+    const [now, setNow] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(null);
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useEffect"])({
         "useCountdown.useEffect": ()=>{
+            setNow(new Date());
             const interval = setInterval({
                 "useCountdown.useEffect.interval": ()=>setNow(new Date())
             }["useCountdown.useEffect.interval"], 1000);
@@ -324,6 +331,8 @@ function useCountdown(isoDate) {
             })["useCountdown.useEffect"];
         }
     }["useCountdown.useEffect"], []);
+    // Return a stable placeholder until the client clock is available
+    if (now === null) return LOADING;
     const target = new Date(isoDate);
     const isExpired = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$date$2d$fns$2f$isPast$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["isPast"])(target);
     if (isExpired) {
@@ -358,7 +367,7 @@ function useCountdown(isoDate) {
         formatted
     };
 }
-_s(useCountdown, "aIQ63u2pSAvMwtVQMX73MhWGFJ4=");
+_s(useCountdown, "z7BF03mi9TSA+mHelO7IwQHRwX4=");
 if (typeof globalThis.$RefreshHelpers$ === 'object' && globalThis.$RefreshHelpers !== null) {
     __turbopack_context__.k.registerExports(__turbopack_context__.m, globalThis.$RefreshHelpers$);
 }

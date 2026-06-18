@@ -113,53 +113,48 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$wagmi$2e$ts__$
 ;
 ;
 ;
-// QueryClient lives outside the component so it is never re-created on render
 const queryClient = new __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f40$tanstack$2f$query$2d$core$2f$build$2f$modern$2f$queryClient$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["QueryClient"]({
     defaultOptions: {
         queries: {
-            // Keep data fresh for 30 seconds — reasonable for chain reads
             staleTime: 30_000,
-            // Retry once on network errors
             retry: 1
         }
     }
 });
-// ─── RainbowKit theme mapped to next-themes value ─────────
+const DARK_THEME = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f40$rainbow$2d$me$2f$rainbowkit$2f$dist$2f$chunk$2d$RZWDCITT$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["darkTheme"])({
+    accentColor: "#05e7db",
+    accentColorForeground: "#00263d",
+    borderRadius: "medium",
+    fontStack: "system",
+    overlayBlur: "small"
+});
+const LIGHT_THEME = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f40$rainbow$2d$me$2f$rainbowkit$2f$dist$2f$chunk$2d$72HZGUJA$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["lightTheme"])({
+    accentColor: "#039c95",
+    accentColorForeground: "white",
+    borderRadius: "medium",
+    fontStack: "system",
+    overlayBlur: "small"
+});
 function RainbowWrapper({ children }) {
     const { resolvedTheme } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2d$themes$2f$dist$2f$index$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useTheme"])();
     const [mounted, setMounted] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
-    // Avoid SSR flash: render nothing until client hydration is done
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>setMounted(true), []);
-    if (!mounted) return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
-        children: children
-    }, void 0, false);
-    const rbkTheme = resolvedTheme === "dark" ? (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f40$rainbow$2d$me$2f$rainbowkit$2f$dist$2f$chunk$2d$RZWDCITT$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["darkTheme"])({
-        accentColor: "#05e7db",
-        accentColorForeground: "#00263d",
-        borderRadius: "medium",
-        fontStack: "system",
-        overlayBlur: "small"
-    }) : (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f40$rainbow$2d$me$2f$rainbowkit$2f$dist$2f$chunk$2d$72HZGUJA$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["lightTheme"])({
-        accentColor: "#039c95",
-        accentColorForeground: "white",
-        borderRadius: "medium",
-        fontStack: "system",
-        overlayBlur: "small"
-    });
+    // Always render RainbowKitProvider so hooks inside children (useConnectModal,
+    // useAccount, etc.) always have a valid context. Default to dark until the
+    // client has hydrated and we know the real theme.
+    const rbkTheme = mounted && resolvedTheme === "light" ? LIGHT_THEME : DARK_THEME;
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f40$rainbow$2d$me$2f$rainbowkit$2f$dist$2f$index$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$locals$3e$__["RainbowKitProvider"], {
         theme: rbkTheme,
         appInfo: {
             appName: "Fhenix Forecast",
             learnMoreUrl: "https://fhenix.io"
         },
-        // Locale is optional; defaults to en-US
         locale: "en-US",
-        // Show testnet badge in the connect modal
         showRecentTransactions: false,
         children: children
     }, void 0, false, {
         fileName: "[project]/src/components/layout/Web3Provider.tsx",
-        lineNumber: 50,
+        lineNumber: 48,
         columnNumber: 5
     }, this);
 }
@@ -172,17 +167,17 @@ function Web3Provider({ children }) {
                 children: children
             }, void 0, false, {
                 fileName: "[project]/src/components/layout/Web3Provider.tsx",
-                lineNumber: 76,
+                lineNumber: 66,
                 columnNumber: 9
             }, this)
         }, void 0, false, {
             fileName: "[project]/src/components/layout/Web3Provider.tsx",
-            lineNumber: 75,
+            lineNumber: 65,
             columnNumber: 7
         }, this)
     }, void 0, false, {
         fileName: "[project]/src/components/layout/Web3Provider.tsx",
-        lineNumber: 74,
+        lineNumber: 64,
         columnNumber: 5
     }, this);
 }
