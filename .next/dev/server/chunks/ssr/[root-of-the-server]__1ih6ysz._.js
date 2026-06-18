@@ -41,7 +41,7 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$viem$2f$_esm
 // ─── WalletConnect project ID ─────────────────────────────
 // Create a free project at https://cloud.walletconnect.com
 // Set NEXT_PUBLIC_WC_PROJECT_ID in .env.local
-const WC_PROJECT_ID = process.env.NEXT_PUBLIC_WC_PROJECT_ID ?? "YOUR_WALLETCONNECT_PROJECT_ID";
+const WC_PROJECT_ID = ("TURBOPACK compile-time value", "d29dc56efb215846aeac71fe5402e516") ?? "YOUR_WALLETCONNECT_PROJECT_ID";
 const wagmiConfig = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f40$rainbow$2d$me$2f$rainbowkit$2f$dist$2f$index$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$locals$3e$__["getDefaultConfig"])({
     appName: "Fhenix Forecast",
     projectId: WC_PROJECT_ID,
