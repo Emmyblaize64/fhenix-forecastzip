@@ -1,1 +1,4 @@
 - [wagmi SSR context bug](wagmi-ssr-context.md) — `ssr:true` without `cookieToInitialState` causes hydration mismatch; all Web3 hooks return default values on fresh load.
+- [CoFHE SDK Integration](cofhe-sdk.md) — @cofhe/sdk@0.6.0 client lifecycle, chain imports, encryption API for Fhenix Forecast
+- [Contract Deployment Blocker](contract-deployment.md) — all contract addresses default to "0x"; use enabled guards on every wagmi hook to prevent zero-address calls
+- [Round Price Encoding](round-price-encoding.md) — contract prices use uint64 with 6-decimal fixed-point; missing UI fields (prizePool, createdAt) are defaulted not faked

@@ -1,7 +1,21 @@
 "use client";
 
+/**
+ * profile/page.tsx — Phase 6
+ *
+ * Replaces all MOCK_USERS / MOCK_ME / MOCK_MY_HISTORY usage with live
+ * on-chain reads via:
+ *   useUserProfile(address)  → ScoreRegistry.getProfile()
+ *   useUserRank(address)     → ScoreRegistry.getRank()
+ *
+ * Prediction history is NOT available from the contract as a direct view
+ * function — it requires event-log scraping (PredictionRevealed events).
+ * History is therefore shown as an empty state pending a future indexer
+ * integration. The rest of the profile (stats, rank, streak, etc.) is live.
+ */
+
 import { useSearchParams } from "next/navigation";
-import { ExternalLink, Copy, Check } from "lucide-react";
+import { ExternalLink, Copy, Check, Loader2 } from "lucide-react";
 import { useState, Suspense } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -11,97 +25,25 @@ import { Separator } from "@/components/ui/separator";
 import { UserStats } from "@/components/profile/UserStats";
 import { useWallet } from "@/hooks/useWallet";
 import { getExplorerAddressUrl } from "@/lib/wagmi";
-import {
-  MOCK_USERS, MOCK_ME, MOCK_MY_HISTORY,
-} from "@/data/mock";
-import {
-  truncateAddress, formatDate, formatPoints, getScoringTier, cn,
-} from "@/lib/utils";
-import type { PredictionHistory } from "@/types";
+import { useUserProfile, useUserRank, isContractConfigured, CONTRACT_ADDRESSES } from "@/lib/contracts";
+import { adaptContractProfile } from "@/lib/roundUtils";
+import { truncateAddress, formatPoints, cn } from "@/lib/utils";
+import type { User } from "@/types";
 
-function HistoryRow({ item }: { item: PredictionHistory }) {
-  const tier = getScoringTier(item.errorPct);
-  const pctChange = ((item.predictedPrice - item.actualPrice) / item.actualPrice) * 100;
-
-  return (
-    <div className="grid grid-cols-[1fr_90px_80px_70px_70px] gap-4 px-4 py-3.5 items-center border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
-      {/* Asset + date */}
-      <div>
-        <p className="font-mono text-sm font-medium">{item.asset}</p>
-        <p className="font-mono text-[10px] text-muted-foreground">{formatDate(item.date)}</p>
-      </div>
-
-      {/* Predicted */}
-      <div className="text-right">
-        <p className="font-mono text-sm font-medium">${item.predictedPrice.toFixed(2)}</p>
-        <p className="font-mono text-[10px] text-muted-foreground">
-          {pctChange >= 0 ? "+" : ""}{pctChange.toFixed(1)}% off
-        </p>
-      </div>
-
-      {/* Actual */}
-      <div className="text-right">
-        <p className="font-mono text-sm text-muted-foreground">${item.actualPrice.toFixed(2)}</p>
-      </div>
-
-      {/* Error */}
-      <div className="text-right">
-        <span
-          className="font-mono text-xs font-bold"
-          style={{ color: tier.color }}
-        >
-          ±{item.errorPct.toFixed(1)}%
-        </span>
-      </div>
-
-      {/* Points */}
-      <div className="text-right">
-        <span
-          className="font-mono text-sm font-bold"
-          style={{ color: item.pointsEarned > 0 ? tier.color : "#6b7280" }}
-        >
-          {item.pointsEarned > 0 ? `+${item.pointsEarned}` : "—"}
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function PredictionHistoryTable({ history }: { history: PredictionHistory[] }) {
-  return (
-    <Card>
-      <CardContent className="p-0">
-        {/* Header */}
-        <div className="grid grid-cols-[1fr_90px_80px_70px_70px] gap-4 px-4 py-3 border-b border-border">
-          {["Round", "Predicted", "Actual", "Error", "Points"].map((h) => (
-            <span
-              key={h}
-              className={cn(
-                "font-mono text-[10px] uppercase tracking-widest text-muted-foreground",
-                h !== "Round" && "text-right"
-              )}
-            >
-              {h}
-            </span>
-          ))}
-        </div>
-        {history.map((item, idx) => (
-          <HistoryRow key={idx} item={item} />
-        ))}
-      </CardContent>
-    </Card>
-  );
-}
+// ─── Sub-components preserved from original ────────────────────
 
 function ProfileHeader({
   address,
+  user,
+  rank,
   isSelf,
 }: {
   address: string;
+  user: User | null;
+  rank: number;
   isSelf: boolean;
 }) {
   const [copied, setCopied] = useState(false);
-  const user = MOCK_USERS.find((u) => u.address === address) ?? MOCK_ME;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(address);
@@ -109,30 +51,32 @@ function ProfileHeader({
     setTimeout(() => setCopied(false), 1500);
   };
 
+  const initials = address ? address.slice(2, 4).toUpperCase() : "??";
+  const displayName = user?.displayName ?? truncateAddress(address, 6);
+  const displayRank = rank > 0 ? rank : user?.globalRank ?? 0;
+
   return (
     <div className="border-b border-border bg-muted/20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
-          {/* Avatar */}
           <Avatar className="h-16 w-16 border-2 border-cyan-500/30">
             <AvatarFallback className="text-xl font-mono font-bold">
-              {user.displayName.slice(0, 2).toUpperCase()}
+              {initials}
             </AvatarFallback>
           </Avatar>
 
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <h1 className="text-2xl font-bold">{user.displayName}</h1>
+              <h1 className="text-2xl font-bold font-mono">{displayName}</h1>
               {isSelf && (
                 <Badge variant="pending" className="font-mono text-[10px]">You</Badge>
               )}
-              <Badge variant="outline" className="font-mono text-[10px]">
-                #{user.globalRank} Global
-              </Badge>
+              {displayRank > 0 && (
+                <Badge variant="outline" className="font-mono text-[10px]">
+                  #{displayRank} Global
+                </Badge>
+              )}
             </div>
-            {user.ensName && (
-              <p className="text-sm text-cyan-400 font-mono mb-1">{user.ensName}</p>
-            )}
             <div className="flex items-center gap-2">
               <p className="font-mono text-xs text-muted-foreground">
                 {truncateAddress(address, 8)}
@@ -162,7 +106,7 @@ function ProfileHeader({
           <div className="flex gap-3 flex-shrink-0">
             <div className="text-center">
               <p className="font-mono text-2xl font-bold tabular-nums">
-                {formatPoints(user.totalPoints)}
+                {user ? formatPoints(user.totalPoints) : "—"}
               </p>
               <p className="font-mono text-[10px] text-muted-foreground uppercase tracking-wider">
                 Total Points
@@ -175,29 +119,112 @@ function ProfileHeader({
   );
 }
 
+// ─── Profile content ───────────────────────────────────────────
+
 function ProfileContent() {
   const searchParams = useSearchParams();
   const { address: connectedAddress } = useWallet();
 
   const queryAddress = searchParams.get("address");
-  const address = queryAddress ?? connectedAddress ?? MOCK_ME.address;
-  const isSelf = address === connectedAddress || (!queryAddress && !connectedAddress);
+  const address = (queryAddress ?? connectedAddress ?? "") as `0x${string}`;
+  const isSelf = !queryAddress || address.toLowerCase() === connectedAddress?.toLowerCase();
 
-  const user = MOCK_USERS.find((u) => u.address === address) ?? MOCK_ME;
-  const history = address === MOCK_ME.address ? MOCK_MY_HISTORY : MOCK_MY_HISTORY.slice(0, 3);
+  const contractsReady = isContractConfigured(CONTRACT_ADDRESSES.ScoreRegistry);
+
+  const { data: rawProfile, isLoading: profileLoading } = useUserProfile(
+    address || undefined
+  );
+  const { data: rawRank, isLoading: rankLoading } = useUserRank(
+    address || undefined
+  );
+
+  const isLoading = profileLoading || rankLoading;
+
+  // Build user object from on-chain data
+  const rank = rawRank !== undefined ? Number(rawRank) : 0;
+  const user: User | null = rawProfile
+    ? adaptContractProfile(rawProfile as any, rank)
+    : null;
+
+  // No wallet connected and no address param
+  if (!address) {
+    return (
+      <div className="flex flex-col items-center justify-center py-32 gap-4">
+        <p className="text-muted-foreground text-sm font-mono">
+          Connect your wallet or provide an ?address= parameter to view a profile.
+        </p>
+      </div>
+    );
+  }
+
+  // Contracts not deployed
+  if (!contractsReady) {
+    const fallbackUser: User = {
+      address,
+      displayName: truncateAddress(address, 6),
+      totalPoints: 0,
+      globalRank: 0,
+      currentStreak: 0,
+      bestStreak: 0,
+      roundsEntered: 0,
+      roundsWon: 0,
+      avgAccuracyPct: 0,
+      joinedAt: new Date(0).toISOString(),
+    };
+    return (
+      <>
+        <ProfileHeader address={address} user={fallbackUser} rank={0} isSelf={isSelf} />
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
+          <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-card/40 py-16 text-center">
+            <p className="text-sm font-medium">ScoreRegistry Not Deployed</p>
+            <p className="text-xs text-muted-foreground max-w-xs">
+              Set <code className="font-mono text-xs">NEXT_PUBLIC_SCORE_REGISTRY_ADDRESS</code> to load live profile data.
+            </p>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  // Loading
+  if (isLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-32 gap-4">
+        <Loader2 className="h-7 w-7 animate-spin text-muted-foreground" />
+        <p className="text-sm text-muted-foreground font-mono">Loading profile…</p>
+      </div>
+    );
+  }
+
+  // Profile data loaded (may be zero-value if new user)
+  const displayUser: User = user ?? {
+    address,
+    displayName: truncateAddress(address, 6),
+    totalPoints: 0,
+    globalRank: rank,
+    currentStreak: 0,
+    bestStreak: 0,
+    roundsEntered: 0,
+    roundsWon: 0,
+    avgAccuracyPct: 0,
+    joinedAt: new Date(0).toISOString(),
+  };
+
+  // Prediction history requires event-log indexing — not available via contract view functions
+  const history: never[] = [];
 
   return (
     <>
-      <ProfileHeader address={address} isSelf={isSelf} />
+      <ProfileHeader address={address} user={displayUser} rank={rank} isSelf={isSelf} />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
         <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-8">
           {/* Left — Stats sidebar */}
           <div>
-            <UserStats user={user} history={history} />
+            <UserStats user={displayUser} history={history} />
           </div>
 
-          {/* Right — Full history */}
+          {/* Right — Prediction history */}
           <div>
             <div className="mb-4">
               <h2 className="text-xl font-bold">Prediction History</h2>
@@ -206,18 +233,20 @@ function ProfileContent() {
               </p>
             </div>
 
-            {history.length > 0 ? (
-              <PredictionHistoryTable history={history} />
-            ) : (
-              <Card>
-                <CardContent className="flex flex-col items-center justify-center py-16 gap-3">
-                  <p className="text-muted-foreground text-sm">No predictions yet.</p>
-                  <Button variant="brand" size="sm" className="font-mono text-xs">
-                    Submit First Prediction
+            <Card>
+              <CardContent className="flex flex-col items-center justify-center py-16 gap-3">
+                <p className="text-muted-foreground text-sm">
+                  {displayUser.roundsEntered === 0
+                    ? "No predictions yet."
+                    : `${displayUser.roundsEntered} round${displayUser.roundsEntered !== 1 ? "s" : ""} entered — history available after an indexer is integrated.`}
+                </p>
+                {displayUser.roundsEntered === 0 && (
+                  <Button variant="brand" size="sm" className="font-mono text-xs" asChild>
+                    <a href="/submit">Submit First Prediction</a>
                   </Button>
-                </CardContent>
-              </Card>
-            )}
+                )}
+              </CardContent>
+            </Card>
           </div>
         </div>
       </div>
@@ -229,9 +258,7 @@ export default function ProfilePage() {
   return (
     <Suspense fallback={
       <div className="flex items-center justify-center py-32">
-        <div className="font-mono text-sm text-muted-foreground animate-pulse">
-          Loading profile…
-        </div>
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
       </div>
     }>
       <ProfileContent />

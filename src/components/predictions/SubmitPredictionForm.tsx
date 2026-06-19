@@ -1,7 +1,21 @@
 "use client";
 
-import { useState } from "react";
-import { Lock, Shield, ChevronRight, AlertCircle, CheckCircle2, AlertTriangle } from "lucide-react";
+/**
+ * SubmitPredictionForm — Phase 2/3/4 implementation
+ *
+ * Real flow:
+ *  1. Fetch open rounds from RoundManager (useRounds)
+ *  2. User enters price target
+ *  3. Client-side FHE encryption via @cofhe/sdk (Encryptable.uint64)
+ *  4. Submit InEuint64 ciphertext to PredictionVault (useSubmitPrediction)
+ *  5. Wait for tx receipt — show real tx hash
+ */
+
+import { useState, useEffect } from "react";
+import {
+  Lock, Shield, ChevronRight, AlertCircle, CheckCircle2, AlertTriangle, Loader2,
+} from "lucide-react";
+import { Encryptable } from "@cofhe/sdk";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,9 +25,11 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useWallet } from "@/hooks/useWallet";
+import { useCofheClient } from "@/hooks/useCofheClient";
 import { useCountdown } from "@/hooks/useCountdown";
-import { formatPrice, formatCompactNumber, getAssetEmoji, cn } from "@/lib/utils";
-import { MOCK_ROUNDS } from "@/data/mock";
+import { useRounds, useHasPredicted, useSubmitPrediction, isContractConfigured, CONTRACT_ADDRESSES } from "@/lib/contracts";
+import { adaptContractRounds } from "@/lib/roundUtils";
+import { formatCompactNumber, getAssetEmoji, truncateAddress, cn } from "@/lib/utils";
 import type { Round } from "@/types";
 
 type SubmitState = "idle" | "encrypting" | "confirming" | "done" | "error";
@@ -56,36 +72,125 @@ function RoundPreview({ round }: { round: Round }) {
 }
 
 export function SubmitPredictionForm({ defaultRoundId }: { defaultRoundId?: number }) {
-  const { isConnected, connect } = useWallet();
-  const openRounds = MOCK_ROUNDS.filter((r) => r.status === "open");
+  const { isConnected, connect, address } = useWallet();
+  const { client: cofheClient, connected: cofheConnected } = useCofheClient();
+
+  // ── Live rounds from RoundManager ─────────────────────────────
+  const { data: rawRounds, isLoading: roundsLoading } = useRounds(0n, 50n);
+  const allRounds = adaptContractRounds(rawRounds as any);
+  const openRounds = allRounds.filter((r) => r.status === "open");
+
+  const contractsDeployed = isContractConfigured(CONTRACT_ADDRESSES.RoundManager);
 
   const [selectedRoundId, setSelectedRoundId] = useState<number>(
-    defaultRoundId ?? openRounds[0]?.id ?? 1
+    defaultRoundId ?? openRounds[0]?.id ?? 0
   );
+
+  // Sync selectedRoundId when rounds load
+  useEffect(() => {
+    if (openRounds.length > 0 && selectedRoundId === 0) {
+      setSelectedRoundId(openRounds[0].id);
+    }
+  }, [openRounds.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const selectedRound = openRounds.find((r) => r.id === selectedRoundId) ?? openRounds[0];
+
   const [price, setPrice] = useState("");
   const [submitState, setSubmitState] = useState<SubmitState>("idle");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const selectedRound = MOCK_ROUNDS.find((r) => r.id === selectedRoundId) ?? openRounds[0];
+  // ── hasPredicted guard ────────────────────────────────────────
+  const { data: hasPredicted } = useHasPredicted(
+    selectedRound ? BigInt(selectedRound.id) : undefined,
+    (address ?? undefined) as `0x${string}` | undefined
+  );
 
+  // ── Real contract write ───────────────────────────────────────
+  const {
+    submit,
+    hash: txHash,
+    isPending: isTxPending,
+    isConfirming,
+    isSuccess,
+    error: txError,
+  } = useSubmitPrediction();
+
+  // Drive submit state from wagmi tx states
+  useEffect(() => {
+    if (isTxPending || isConfirming) setSubmitState("confirming");
+  }, [isTxPending, isConfirming]);
+
+  useEffect(() => {
+    if (isSuccess) setSubmitState("done");
+  }, [isSuccess]);
+
+  useEffect(() => {
+    if (txError) {
+      setSubmitState("error");
+      setErrorMessage(txError.message.slice(0, 120));
+    }
+  }, [txError]);
+
+  // ── Handle submission ─────────────────────────────────────────
   const handleSubmit = async () => {
-    if (!price || isNaN(parseFloat(price))) return;
+    if (!price || isNaN(parseFloat(price)) || parseFloat(price) <= 0) return;
+    if (!selectedRound) return;
+    if (!cofheClient) {
+      setSubmitState("error");
+      setErrorMessage("CoFHE client not initialised. Connect your wallet first.");
+      return;
+    }
+    if (!cofheConnected) {
+      setSubmitState("error");
+      setErrorMessage("CoFHE client is not connected to the chain. Try reconnecting your wallet.");
+      return;
+    }
 
     setSubmitState("encrypting");
-    await new Promise((r) => setTimeout(r, 1800)); // Simulate FHE encryption
+    setErrorMessage(null);
 
-    setSubmitState("confirming");
-    await new Promise((r) => setTimeout(r, 1400)); // Simulate tx confirmation
+    try {
+      // 6-decimal fixed-point: $3000.50 → 3_000_500_000n
+      const priceInt = BigInt(Math.round(parseFloat(price) * 1_000_000));
 
-    setSubmitState("done");
+      // Real FHE encryption via @cofhe/sdk
+      // Produces { ctHash, securityZone, utype, signature } — the InEuint64 struct
+      const encryptResult = await (cofheClient
+        .encryptInputs([Encryptable.uint64(priceInt)] as any)
+        .execute() as Promise<any>);
+
+      const encryptedInput = encryptResult[0] as {
+        ctHash: bigint;
+        securityZone: number;
+        utype: number;
+        signature: `0x${string}`;
+      };
+
+      // Transition to confirming — wagmi will drive state from here
+      setSubmitState("confirming");
+
+      // Real on-chain submission to PredictionVault.submitPrediction()
+      submit(BigInt(selectedRound.id), encryptedInput);
+    } catch (err: unknown) {
+      setSubmitState("error");
+      setErrorMessage(
+        err instanceof Error ? err.message.slice(0, 120) : "Encryption failed"
+      );
+    }
   };
 
   const reset = () => {
     setSubmitState("idle");
     setPrice("");
+    setErrorMessage(null);
   };
 
-  // ── Success state ──────────────────────────────────────────
+  // ── Success state ─────────────────────────────────────────────
   if (submitState === "done") {
+    const shortHash = txHash
+      ? `${txHash.slice(0, 6)}…${txHash.slice(-4)}`
+      : "—";
+
     return (
       <div className="flex flex-col items-center text-center py-10 gap-5 animate-fade-in">
         <div className="relative">
@@ -119,7 +224,18 @@ export function SubmitPredictionForm({ defaultRoundId }: { defaultRoundId?: numb
             </div>
             <div className="flex justify-between">
               <span className="text-xs text-muted-foreground">Tx hash</span>
-              <span className="font-mono text-xs text-muted-foreground">0xab3d…f4e2</span>
+              {txHash ? (
+                <a
+                  href={`https://sepolia.etherscan.io/tx/${txHash}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono text-xs text-cyan-400 hover:underline"
+                >
+                  {shortHash}
+                </a>
+              ) : (
+                <span className="font-mono text-xs text-muted-foreground">—</span>
+              )}
             </div>
             <div className="flex justify-between">
               <span className="text-xs text-muted-foreground">Status</span>
@@ -135,7 +251,7 @@ export function SubmitPredictionForm({ defaultRoundId }: { defaultRoundId?: numb
     );
   }
 
-  // ── Error state ─────────────────────────────────────────────
+  // ── Error state ───────────────────────────────────────────────
   if (submitState === "error") {
     return (
       <div className="flex flex-col items-center text-center py-10 gap-5 animate-fade-in">
@@ -145,7 +261,7 @@ export function SubmitPredictionForm({ defaultRoundId }: { defaultRoundId?: numb
         <div>
           <h3 className="text-lg font-bold mb-1">Submission Failed</h3>
           <p className="text-sm text-muted-foreground max-w-xs">
-            Your prediction could not be sealed on-chain. No funds or data were lost — nothing was submitted.
+            {errorMessage ?? "Your prediction could not be sealed on-chain. No funds or data were lost."}
           </p>
         </div>
         <div className="flex gap-2">
@@ -160,8 +276,9 @@ export function SubmitPredictionForm({ defaultRoundId }: { defaultRoundId?: numb
     );
   }
 
-  // ── Loading states ─────────────────────────────────────────
+  // ── Encrypting / Confirming states ────────────────────────────
   if (submitState === "encrypting" || submitState === "confirming") {
+    const stepNumber = submitState === "encrypting" ? 1 : 2;
     return (
       <div className="flex flex-col items-center text-center py-10 gap-5 animate-fade-in">
         <div className="relative flex h-20 w-20 items-center justify-center rounded-full bg-cyan-500/10 border border-cyan-500/20">
@@ -175,24 +292,22 @@ export function SubmitPredictionForm({ defaultRoundId }: { defaultRoundId?: numb
           <p className="text-sm text-muted-foreground">
             {submitState === "encrypting"
               ? "Your price is being encrypted client-side. The ciphertext will be stored on-chain."
-              : "Broadcasting your sealed prediction to the Fhenix network."
-            }
+              : "Broadcasting your sealed prediction to the Fhenix network."}
           </p>
         </div>
-        {/* Step indicators */}
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
-            <StepIndicator step={1} current={submitState === "encrypting" ? 1 : 2} />
+            <StepIndicator step={1} current={stepNumber} />
             <span className="text-xs text-muted-foreground">Encrypt</span>
           </div>
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
           <div className="flex items-center gap-2">
-            <StepIndicator step={2} current={submitState === "encrypting" ? 1 : 2} />
+            <StepIndicator step={2} current={stepNumber} />
             <span className="text-xs text-muted-foreground">Submit</span>
           </div>
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
           <div className="flex items-center gap-2">
-            <StepIndicator step={3} current={1} />
+            <StepIndicator step={3} current={stepNumber} />
             <span className="text-xs text-muted-foreground">Confirm</span>
           </div>
         </div>
@@ -200,7 +315,55 @@ export function SubmitPredictionForm({ defaultRoundId }: { defaultRoundId?: numb
     );
   }
 
-  // ── Main form ──────────────────────────────────────────────
+  // ── Main form ─────────────────────────────────────────────────
+
+  // Contracts not deployed yet
+  if (!contractsDeployed) {
+    return (
+      <div className="flex flex-col items-center text-center py-10 gap-4">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted border border-border">
+          <Lock className="h-7 w-7 text-muted-foreground" />
+        </div>
+        <div>
+          <h3 className="text-base font-bold mb-1">Contracts Not Deployed</h3>
+          <p className="text-sm text-muted-foreground max-w-xs">
+            The PredictionVault contract address is not configured. Deploy the contracts and set{" "}
+            <code className="text-xs font-mono">NEXT_PUBLIC_PREDICTION_VAULT_ADDRESS</code> to enable submissions.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Rounds loading
+  if (roundsLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16 gap-3">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <p className="text-sm text-muted-foreground font-mono">Loading rounds…</p>
+      </div>
+    );
+  }
+
+  // No open rounds
+  if (openRounds.length === 0) {
+    return (
+      <div className="flex flex-col items-center text-center py-10 gap-4">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted border border-border">
+          <Lock className="h-7 w-7 text-muted-foreground" />
+        </div>
+        <div>
+          <h3 className="text-base font-bold mb-1">No Open Rounds</h3>
+          <p className="text-sm text-muted-foreground max-w-xs">
+            There are no active prediction rounds on-chain right now. Check back when the operator creates a new round.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const alreadySubmitted = Boolean(hasPredicted);
+
   return (
     <div className="space-y-6">
       {/* FHE notice */}
@@ -214,6 +377,26 @@ export function SubmitPredictionForm({ defaultRoundId }: { defaultRoundId?: numb
           </p>
         </div>
       </div>
+
+      {/* CoFHE status (only when wallet connected but CoFHE not ready) */}
+      {isConnected && !cofheConnected && (
+        <div className="flex items-center gap-2 rounded-md border border-amber-500/20 bg-amber-500/5 p-3">
+          <Loader2 className="h-4 w-4 text-amber-500 flex-shrink-0 animate-spin" />
+          <p className="text-xs text-amber-500">
+            Connecting to CoFHE network and fetching FHE keys…
+          </p>
+        </div>
+      )}
+
+      {/* Already submitted warning */}
+      {alreadySubmitted && (
+        <div className="flex items-center gap-2 rounded-md border border-amber-500/20 bg-amber-500/5 p-3">
+          <AlertCircle className="h-4 w-4 text-amber-500 flex-shrink-0" />
+          <p className="text-xs text-amber-500">
+            You already sealed a prediction for this round. Each wallet may submit once per round.
+          </p>
+        </div>
+      )}
 
       {/* Step 1 — Select round */}
       <div className="space-y-2">
@@ -283,10 +466,10 @@ export function SubmitPredictionForm({ defaultRoundId }: { defaultRoundId?: numb
           </div>
           <div className="rounded-md bg-muted/50 px-3 py-2.5">
             <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-              Prize Pool
+              Round ID
             </p>
             <p className="font-mono text-sm font-bold mt-0.5">
-              ${formatCompactNumber(selectedRound.prizePool)}
+              #{selectedRound.id}
             </p>
           </div>
         </div>
@@ -299,10 +482,17 @@ export function SubmitPredictionForm({ defaultRoundId }: { defaultRoundId?: numb
           size="lg"
           className="w-full font-mono text-sm gap-2"
           onClick={handleSubmit}
-          disabled={!price || isNaN(parseFloat(price)) || parseFloat(price) <= 0}
+          disabled={
+            !price ||
+            isNaN(parseFloat(price)) ||
+            parseFloat(price) <= 0 ||
+            alreadySubmitted ||
+            !cofheConnected ||
+            submitState !== "idle"
+          }
         >
           <Lock className="h-4 w-4" />
-          Encrypt & Seal Prediction
+          {alreadySubmitted ? "Already Submitted" : "Encrypt & Seal Prediction"}
         </Button>
       ) : (
         <div className="space-y-3">

@@ -44,6 +44,14 @@ export const CONTRACT_ADDRESSES = {
 /// deployed there instead — see contracts/deployments/<network>.json.
 const TARGET_CHAIN_ID = sepolia.id;
 
+/**
+ * Returns true only when the address env var is set to a real 42-char hex address.
+ * Prevents wagmi from calling the zero address when contracts aren't deployed yet.
+ */
+export function isContractConfigured(addr: string): addr is `0x${string}` {
+  return addr !== "0x" && addr.startsWith("0x") && addr.length === 42;
+}
+
 // ─── Minimal ABIs (human-readable) ────────────────────────────
 // Full ABIs live in contracts/src/abis/index.ts — these are
 // the subsets actually used by the frontend.
@@ -101,6 +109,7 @@ export function useRoundCount() {
     abi: ROUND_MANAGER_ABI,
     functionName: "roundCount",
     chainId: TARGET_CHAIN_ID,
+    query: { enabled: isContractConfigured(CONTRACT_ADDRESSES.RoundManager) },
   });
 }
 
@@ -110,7 +119,11 @@ export function useRound(roundId: bigint | undefined) {
     abi: ROUND_MANAGER_ABI,
     functionName: "getRound",
     args: roundId ? [roundId] : undefined,
-    query: { enabled: roundId !== undefined },
+    query: {
+      enabled:
+        roundId !== undefined &&
+        isContractConfigured(CONTRACT_ADDRESSES.RoundManager),
+    },
     chainId: TARGET_CHAIN_ID,
   });
 }
@@ -122,6 +135,7 @@ export function useRounds(offset: bigint, limit: bigint) {
     functionName: "getRounds",
     args: [offset, limit],
     chainId: TARGET_CHAIN_ID,
+    query: { enabled: isContractConfigured(CONTRACT_ADDRESSES.RoundManager) },
   });
 }
 
@@ -131,7 +145,11 @@ export function useIsRoundOpen(roundId: bigint | undefined) {
     abi: ROUND_MANAGER_ABI,
     functionName: "isRoundOpen",
     args: roundId ? [roundId] : undefined,
-    query: { enabled: roundId !== undefined },
+    query: {
+      enabled:
+        roundId !== undefined &&
+        isContractConfigured(CONTRACT_ADDRESSES.RoundManager),
+    },
     chainId: TARGET_CHAIN_ID,
   });
 }
@@ -144,6 +162,7 @@ export function useWatchRoundCreated(
     abi: ROUND_MANAGER_ABI,
     eventName: "RoundCreated",
     chainId: TARGET_CHAIN_ID,
+    enabled: isContractConfigured(CONTRACT_ADDRESSES.RoundManager),
     onLogs(logs) {
       logs.forEach((l: any) => onLog(l.args.roundId, l.args.assetSymbol));
     },
@@ -161,7 +180,11 @@ export function useHasPredicted(
     abi: PREDICTION_VAULT_ABI,
     functionName: "hasPredicted",
     args: roundId && userAddress ? [roundId, userAddress] : undefined,
-    query: { enabled: Boolean(roundId && userAddress) },
+    query: {
+      enabled:
+        Boolean(roundId && userAddress) &&
+        isContractConfigured(CONTRACT_ADDRESSES.PredictionVault),
+    },
     chainId: TARGET_CHAIN_ID,
   });
 }
@@ -172,7 +195,11 @@ export function useParticipantCount(roundId: bigint | undefined) {
     abi: PREDICTION_VAULT_ABI,
     functionName: "participantCount",
     args: roundId ? [roundId] : undefined,
-    query: { enabled: roundId !== undefined },
+    query: {
+      enabled:
+        roundId !== undefined &&
+        isContractConfigured(CONTRACT_ADDRESSES.PredictionVault),
+    },
     chainId: TARGET_CHAIN_ID,
   });
 }
@@ -197,9 +224,9 @@ export interface InEuint64Input {
  * submit() — never send a raw plaintext price to this hook.
  *
  *   import { Encryptable } from "@cofhe/sdk";
- *   import { useCofheClient } from "@/hooks/useCofheClient"; // your wrapper
+ *   import { useCofheClient } from "@/hooks/useCofheClient";
  *
- *   const client = useCofheClient();
+ *   const { client } = useCofheClient();
  *   const priceInt = BigInt(Math.round(price * 1_000_000)); // 6-decimal fixed point
  *   const [encryptedPrice] = await client
  *     .encryptInputs([Encryptable.uint64(priceInt)])
@@ -237,6 +264,7 @@ export function useWatchPredictionRevealed(
     abi: PREDICTION_VAULT_ABI,
     eventName: "PredictionRevealed",
     chainId: TARGET_CHAIN_ID,
+    enabled: isContractConfigured(CONTRACT_ADDRESSES.PredictionVault),
     onLogs(logs) {
       logs
         .filter((l: any) =>
@@ -256,7 +284,11 @@ export function useUserProfile(address: `0x${string}` | undefined) {
     abi: SCORE_REGISTRY_ABI,
     functionName: "getProfile",
     args: address ? [address] : undefined,
-    query: { enabled: Boolean(address) },
+    query: {
+      enabled:
+        Boolean(address) &&
+        isContractConfigured(CONTRACT_ADDRESSES.ScoreRegistry),
+    },
     chainId: TARGET_CHAIN_ID,
   });
 }
@@ -267,7 +299,11 @@ export function useUserRank(address: `0x${string}` | undefined) {
     abi: SCORE_REGISTRY_ABI,
     functionName: "getRank",
     args: address ? [address] : undefined,
-    query: { enabled: Boolean(address) },
+    query: {
+      enabled:
+        Boolean(address) &&
+        isContractConfigured(CONTRACT_ADDRESSES.ScoreRegistry),
+    },
     chainId: TARGET_CHAIN_ID,
   });
 }
@@ -279,6 +315,7 @@ export function useLeaderboard(offset: bigint, limit: bigint) {
     functionName: "getLeaderboard",
     args: [offset, limit],
     chainId: TARGET_CHAIN_ID,
+    query: { enabled: isContractConfigured(CONTRACT_ADDRESSES.ScoreRegistry) },
   });
 }
 
@@ -288,6 +325,7 @@ export function useLeaderboardSize() {
     abi: SCORE_REGISTRY_ABI,
     functionName: "leaderboardSize",
     chainId: TARGET_CHAIN_ID,
+    query: { enabled: isContractConfigured(CONTRACT_ADDRESSES.ScoreRegistry) },
   });
 }
 
@@ -300,6 +338,7 @@ export function useWatchPointsAwarded(
     abi: SCORER_ABI,
     eventName: "PointsAwarded",
     chainId: TARGET_CHAIN_ID,
+    enabled: isContractConfigured(CONTRACT_ADDRESSES.Scorer),
     onLogs(logs) {
       logs
         .filter((l: any) => l.args.user?.toLowerCase() === address?.toLowerCase())
@@ -316,7 +355,10 @@ export function useRoundWinner(roundId: bigint | undefined) {
     abi: SCORER_ABI,
     functionName: "roundWinner",
     args: roundId ? [roundId] : undefined,
-    query: { enabled: roundId !== undefined },
+    query: {
+      enabled:
+        roundId !== undefined && isContractConfigured(CONTRACT_ADDRESSES.Scorer),
+    },
     chainId: TARGET_CHAIN_ID,
   });
 }
@@ -327,7 +369,10 @@ export function useRemainingToAllow(roundId: bigint | undefined) {
     abi: SCORER_ABI,
     functionName: "remainingToAllow",
     args: roundId ? [roundId] : undefined,
-    query: { enabled: roundId !== undefined },
+    query: {
+      enabled:
+        roundId !== undefined && isContractConfigured(CONTRACT_ADDRESSES.Scorer),
+    },
     chainId: TARGET_CHAIN_ID,
   });
 }
@@ -338,7 +383,10 @@ export function useRemainingToScore(roundId: bigint | undefined) {
     abi: SCORER_ABI,
     functionName: "remainingToScore",
     args: roundId ? [roundId] : undefined,
-    query: { enabled: roundId !== undefined },
+    query: {
+      enabled:
+        roundId !== undefined && isContractConfigured(CONTRACT_ADDRESSES.Scorer),
+    },
     chainId: TARGET_CHAIN_ID,
   });
 }
