@@ -1,0 +1,27 @@
+{
+  "_format": "hh-sol-artifact-1",
+  "contractName": "Utils",
+  "sourceName": "@fhenixprotocol/cofhe-contracts/ICofhe.sol",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "uint8",
+          "name": "got",
+          "type": "uint8"
+        },
+        {
+          "internalType": "uint8",
+          "name": "expected",
+          "type": "uint8"
+        }
+      ],
+      "name": "InvalidEncryptedInput",
+      "type": "error"
+    }
+  ],
+  "bytecode": "0x6080806040523460175760399081601c823930815050f35b5f80fdfe5f80fdfea264697066735822122068da2f718559a36d9b143f94a8d0c006e6d94fcb6c96ee1cff15b234c684201564736f6c634300081c0033",
+  "deployedBytecode": "0x5f80fdfea264697066735822122068da2f718559a36d9b143f94a8d0c006e6d94fcb6c96ee1cff15b234c684201564736f6c634300081c0033",
+  "linkReferences": {},
+  "deployedLinkReferences": {}
+}

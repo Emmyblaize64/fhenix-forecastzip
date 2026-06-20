@@ -1,0 +1,10 @@
+{
+  "_format": "hh-sol-artifact-1",
+  "contractName": "BindingsEuint8",
+  "sourceName": "@fhenixprotocol/cofhe-contracts/FHE.sol",
+  "abi": [],
+  "bytecode": "0x6080806040523460175760399081601c823930815050f35b5f80fdfe5f80fdfea2646970667358221220b942b4605689b9a13043dadb2e56ff85961719cae1533f64ccc507bb2d0a7fe064736f6c634300081c0033",
+  "deployedBytecode": "0x5f80fdfea2646970667358221220b942b4605689b9a13043dadb2e56ff85961719cae1533f64ccc507bb2d0a7fe064736f6c634300081c0033",
+  "linkReferences": {},
+  "deployedLinkReferences": {}
+}

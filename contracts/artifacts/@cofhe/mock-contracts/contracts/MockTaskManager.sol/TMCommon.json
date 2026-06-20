@@ -1,0 +1,10 @@
+{
+  "_format": "hh-sol-artifact-1",
+  "contractName": "TMCommon",
+  "sourceName": "@cofhe/mock-contracts/contracts/MockTaskManager.sol",
+  "abi": [],
+  "bytecode": "0x6080806040523460175760399081601c823930815050f35b5f80fdfe5f80fdfea26469706673582212202b4f4ce8f8f8cce6b6ecde02a7ee1185cb9d6195493429881ebff2b3e0ae8b3f64736f6c634300081c0033",
+  "deployedBytecode": "0x5f80fdfea26469706673582212202b4f4ce8f8f8cce6b6ecde02a7ee1185cb9d6195493429881ebff2b3e0ae8b3f64736f6c634300081c0033",
+  "linkReferences": {},
+  "deployedLinkReferences": {}
+}

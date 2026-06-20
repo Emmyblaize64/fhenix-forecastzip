@@ -41,8 +41,7 @@ contract RoundManager is Ownable2Step, Pausable, ReentrancyGuard, IFhenixForecas
 
     // ─── Constructor ──────────────────────────────────────────
 
-    constructor(address initialOwner) Ownable2Step() {
-        _transferOwnership(initialOwner);
+    constructor(address initialOwner) Ownable(initialOwner) {
     }
 
     // ─── Modifiers ────────────────────────────────────────────
@@ -159,7 +158,7 @@ contract RoundManager is Ownable2Step, Pausable, ReentrancyGuard, IFhenixForecas
         r.actualPrice = actualPrice;
         r.status      = RoundStatus.Revealing;
 
-        emit RoundClosed(roundId, actualPrice);
+        emit RoundRevealing(roundId, actualPrice);
     }
 
     /// @notice Mark a round as fully scored. Only the Scorer can call this.

@@ -47,8 +47,7 @@ contract ScoreRegistry is Ownable2Step, IFhenixForecast {
 
     // ─── Constructor ──────────────────────────────────────────
 
-    constructor(address initialOwner) Ownable2Step() {
-        _transferOwnership(initialOwner);
+    constructor(address initialOwner) Ownable(initialOwner) {
     }
 
     // ─── Modifiers ────────────────────────────────────────────

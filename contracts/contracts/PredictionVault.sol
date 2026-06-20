@@ -60,9 +60,8 @@ contract PredictionVault is Ownable2Step, ReentrancyGuard, IFhenixForecast {
 
     // ─── Constructor ──────────────────────────────────────────
 
-    constructor(address initialOwner, address roundManager_) Ownable2Step() {
+    constructor(address initialOwner, address roundManager_) Ownable(initialOwner) {
         if (roundManager_ == address(0)) revert ZeroAddress();
-        _transferOwnership(initialOwner);
         roundManager = RoundManager(roundManager_);
     }
 
@@ -151,7 +150,7 @@ contract PredictionVault is Ownable2Step, ReentrancyGuard, IFhenixForecast {
         // allowPublic: any party may now request decryption from the Threshold Network
         FHE.allowPublic(ct);
 
-        ctHashValue = euint64.unwrap(ct);
+        ctHashValue = uint256(euint64.unwrap(ct));
         emit PredictionDecryptAllowed(roundId, user, ctHashValue);
     }
 
@@ -206,6 +205,6 @@ contract PredictionVault is Ownable2Step, ReentrancyGuard, IFhenixForecast {
         returns (uint256 ctHashValue)
     {
         if (!hasPredicted[roundId][user]) revert NoPredictionFound(roundId, user);
-        return euint64.unwrap(_predictions[roundId][user]);
+        return uint256(euint64.unwrap(_predictions[roundId][user]));
     }
 }

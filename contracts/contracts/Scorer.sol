@@ -71,12 +71,11 @@ contract Scorer is Ownable2Step, ReentrancyGuard, IFhenixForecast {
         address roundManager_,
         address vault_,
         address registry_
-    ) Ownable2Step() {
+    ) Ownable(initialOwner) {
         if (roundManager_ == address(0)) revert ZeroAddress();
         if (vault_        == address(0)) revert ZeroAddress();
         if (registry_     == address(0)) revert ZeroAddress();
 
-        _transferOwnership(initialOwner);
         roundManager = RoundManager(roundManager_);
         vault        = PredictionVault(vault_);
         registry     = ScoreRegistry(registry_);
