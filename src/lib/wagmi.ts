@@ -7,6 +7,7 @@ import {
   injectedWallet,
 } from "@rainbow-me/rainbowkit/wallets";
 import { sepolia, arbitrumSepolia } from "viem/chains";
+import { http, fallback } from "wagmi";
 
 // ─────────────────────────────────────────────────────────────
 //  CoFHE network support
@@ -34,10 +35,27 @@ const WC_PROJECT_ID =
   process.env.NEXT_PUBLIC_WC_PROJECT_ID ?? "YOUR_WALLETCONNECT_PROJECT_ID";
 
 // ─── Wagmi config ─────────────────────────────────────────
+//
+// Explicit transports are required because viem's built-in Sepolia
+// default RPC (rpc.sepolia.org) is currently returning 404, which
+// causes all useReadContract hooks to fail silently and return
+// undefined data (showing empty states instead of live on-chain data).
+// Using publicnode.com + drpc.org as a fallback pair for resilience.
 export const wagmiConfig = getDefaultConfig({
   appName: "Fhenix Forecast",
   projectId: WC_PROJECT_ID,
   chains: [sepolia, arbitrumSepolia],
+  transports: {
+    [sepolia.id]: fallback([
+      http("https://ethereum-sepolia-rpc.publicnode.com"),
+      http("https://sepolia.drpc.org"),
+      http("https://1rpc.io/sepolia"),
+    ]),
+    [arbitrumSepolia.id]: fallback([
+      http("https://sepolia-rollup.arbitrum.io/rpc"),
+      http("https://arbitrum-sepolia.drpc.org"),
+    ]),
+  },
   wallets: [
     {
       groupName: "Recommended",
