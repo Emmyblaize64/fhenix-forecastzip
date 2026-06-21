@@ -32,12 +32,51 @@ The app runs on port 5000. Start with `npm run dev`.
 - `ORACLE_PRIVATE_KEY` — Server-side oracle private key (never prefix with NEXT_PUBLIC_)
 - `CRON_SECRET` — Secret for cron-based settlement API routes
 
+## Deploying Contracts
+
+**Required secret (Replit Secrets):**
+- `DEPLOYER_PRIVATE_KEY` — the deployer wallet private key (funded on target testnet)
+
+**Optional secret:**
+- `ORACLE_PRIVATE_KEY` — a separate oracle wallet key. If not set, the deployer wallet acts as the oracle. This is fine for local testing and testnet deployments. Only set a dedicated oracle key for mainnet/production.
+
+**Deploy to Ethereum Sepolia:**
+```bash
+cd contracts
+printf 'y\n' | npx hardhat run scripts/deploy.ts --network eth-sepolia
+```
+The script prints all four contract addresses. Copy them into Replit Secrets as the `NEXT_PUBLIC_*` vars below.
+
+**Deploy to Arbitrum Sepolia:**
+```bash
+cd contracts
+printf 'y\n' | npx hardhat run scripts/deploy.ts --network arb-sepolia
+```
+
 ## Smart Contract Operations
 
-Rounds must be operated via Hardhat tasks:
-- `npx hardhat oracle:submit --round 1 --price 3500 --network eth-sepolia`
-- `npx hardhat oracle:allow --round 1`
-- `npx hardhat oracle:score --round 1`
+Rounds are operated via Hardhat tasks (from inside `contracts/`):
+```bash
+# Check round status
+printf 'y\n' | npx hardhat oracle:status --round 1 --network eth-sepolia
+
+# Submit oracle settlement price (deployer wallet = oracle when using single key)
+printf 'y\n' | npx hardhat oracle:submit --round 1 --price 3500.00 --network eth-sepolia
+
+# Phase A: allow all ciphertext decryptions on-chain
+printf 'y\n' | npx hardhat oracle:allow --round 1 --network eth-sepolia
+
+# Phase B: decrypt off-chain via Threshold Network + score on-chain
+printf 'y\n' | npx hardhat oracle:score --round 1 --network eth-sepolia
+
+# Finalise the round (mark Closed)
+printf 'y\n' | npx hardhat oracle:finalise --round 1 --network eth-sepolia
+
+# Or run all phases in one command:
+printf 'y\n' | npx hardhat oracle:settle --round 1 --price 3500.00 --network eth-sepolia
+```
+
+> **Note:** `printf 'y\n' |` is required to auto-accept the Hardhat telemetry prompt.
 
 ## User Preferences
 

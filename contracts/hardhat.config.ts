@@ -11,13 +11,16 @@ import * as dotenv from "dotenv";
 dotenv.config();
 
 // ─── Private keys ────────────────────────────────────────────
+// The deployer wallet can double as the oracle wallet for local testing
+// and testnet deployments — no on-chain restriction prevents this.
+// Set ORACLE_PRIVATE_KEY only when you want a dedicated oracle address
+// (recommended for mainnet / production).
 const DEPLOYER_PK =
   process.env.DEPLOYER_PRIVATE_KEY ??
   "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
 
 const ORACLE_PK =
-  process.env.ORACLE_PRIVATE_KEY ??
-  "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d";
+  process.env.ORACLE_PRIVATE_KEY ?? DEPLOYER_PK;
 
 const config: HardhatUserConfig = {
   solidity: {
