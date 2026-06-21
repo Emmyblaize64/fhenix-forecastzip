@@ -1246,10 +1246,10 @@ var _s = __turbopack_context__.k.signature(), _s1 = __turbopack_context__.k.sign
 ;
 ;
 const CONTRACT_ADDRESSES = {
-    RoundManager: __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$build$2f$polyfills$2f$process$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].env.NEXT_PUBLIC_ROUND_MANAGER_ADDRESS ?? "0x",
-    PredictionVault: __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$build$2f$polyfills$2f$process$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].env.NEXT_PUBLIC_PREDICTION_VAULT_ADDRESS ?? "0x",
-    Scorer: __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$build$2f$polyfills$2f$process$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].env.NEXT_PUBLIC_SCORER_ADDRESS ?? "0x",
-    ScoreRegistry: __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$build$2f$polyfills$2f$process$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].env.NEXT_PUBLIC_SCORE_REGISTRY_ADDRESS ?? "0x"
+    RoundManager: ("TURBOPACK compile-time value", "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512") ?? "0x",
+    PredictionVault: ("TURBOPACK compile-time value", "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0") ?? "0x",
+    Scorer: ("TURBOPACK compile-time value", "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9") ?? "0x",
+    ScoreRegistry: ("TURBOPACK compile-time value", "0x5FbDB2315678afecb367f032d93F642f64180aa3") ?? "0x"
 };
 /// Network all reads/writes target. Change to arbitrumSepolia if you
 /// deployed there instead — see contracts/deployments/<network>.json.
