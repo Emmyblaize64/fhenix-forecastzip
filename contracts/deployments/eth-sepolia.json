@@ -1,0 +1,13 @@
+{
+  "network": "eth-sepolia",
+  "chainId": "11155111",
+  "deployer": "0x50E71ad58622c9e9f214EDcFEd4A0FDf2920355e",
+  "oracle": "0x50E71ad58622c9e9f214EDcFEd4A0FDf2920355e",
+  "deployedAt": "2026-06-21T06:21:49.116Z",
+  "contracts": {
+    "ScoreRegistry": "0xBD4115efe5AA3a678D9EAC43C6e9513C539f914f",
+    "RoundManager": "0xA3A55DcB8B8750C2247671384e99Ca60cb69D67D",
+    "PredictionVault": "0xA9d48df4D6BCF78827272070eb1D2539495aC6ED",
+    "Scorer": "0x3D0784E02b4dB9e5EeC288E64EC47F60Cf38B31B"
+  }
+}

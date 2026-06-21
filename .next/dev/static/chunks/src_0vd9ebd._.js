@@ -594,10 +594,10 @@ var _s = __turbopack_context__.k.signature(), _s1 = __turbopack_context__.k.sign
 ;
 ;
 const CONTRACT_ADDRESSES = {
-    RoundManager: ("TURBOPACK compile-time value", "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512") ?? "0x",
-    PredictionVault: ("TURBOPACK compile-time value", "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0") ?? "0x",
-    Scorer: ("TURBOPACK compile-time value", "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9") ?? "0x",
-    ScoreRegistry: ("TURBOPACK compile-time value", "0x5FbDB2315678afecb367f032d93F642f64180aa3") ?? "0x"
+    RoundManager: ("TURBOPACK compile-time value", "0xA3A55DcB8B8750C2247671384e99Ca60cb69D67D") ?? "0x",
+    PredictionVault: ("TURBOPACK compile-time value", "0xA9d48df4D6BCF78827272070eb1D2539495aC6ED") ?? "0x",
+    Scorer: ("TURBOPACK compile-time value", "0x3D0784E02b4dB9e5EeC288E64EC47F60Cf38B31B") ?? "0x",
+    ScoreRegistry: ("TURBOPACK compile-time value", "0xBD4115efe5AA3a678D9EAC43C6e9513C539f914f") ?? "0x"
 };
 /// Network all reads/writes target. Change to arbitrumSepolia if you
 /// deployed there instead — see contracts/deployments/<network>.json.

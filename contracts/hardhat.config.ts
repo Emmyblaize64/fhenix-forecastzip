@@ -78,7 +78,7 @@ const config: HardhatUserConfig = {
       chainId: 31337,
     },
     "eth-sepolia": {
-      url: process.env.SEPOLIA_RPC_URL ?? "https://rpc.sepolia.org",
+      url: process.env.SEPOLIA_RPC_URL ?? "https://ethereum-sepolia-rpc.publicnode.com",
       chainId: 11155111,
       accounts: testnetAccounts(),
     },
