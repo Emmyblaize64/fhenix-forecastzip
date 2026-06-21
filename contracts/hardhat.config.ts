@@ -15,12 +15,39 @@ dotenv.config();
 // and testnet deployments — no on-chain restriction prevents this.
 // Set ORACLE_PRIVATE_KEY only when you want a dedicated oracle address
 // (recommended for mainnet / production).
-const DEPLOYER_PK =
-  process.env.DEPLOYER_PRIVATE_KEY ??
-  "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
 
-const ORACLE_PK =
-  process.env.ORACLE_PRIVATE_KEY ?? DEPLOYER_PK;
+/**
+ * Normalise and validate a raw private key string.
+ * Accepts: 64-char hex  OR  0x + 64-char hex.
+ * Returns the normalised `0x<64-char-hex>` form, or null if invalid.
+ */
+function normalizeKey(raw: string): string | null {
+  const hex = raw.trim().replace(/^0x/i, "");
+  if (!/^[0-9a-fA-F]{64}$/.test(hex)) return null;
+  return `0x${hex.toLowerCase()}`;
+}
+
+/**
+ * Build the accounts array for testnet networks.
+ * Returns an empty array (no accounts) if DEPLOYER_PRIVATE_KEY is absent or
+ * not a valid 64-char hex key — this prevents Hardhat from failing at config
+ * load time; the deploy will fail at runtime with a clear "no accounts" error.
+ */
+function testnetAccounts(): string[] {
+  const raw = process.env.DEPLOYER_PRIVATE_KEY;
+  if (!raw) return [];
+  const deployer = normalizeKey(raw);
+  if (!deployer) {
+    console.warn(
+      "\n⚠  DEPLOYER_PRIVATE_KEY is not a valid private key (expected 64 hex characters).\n" +
+      "   Testnet deployment will not work until a valid key is set.\n"
+    );
+    return [];
+  }
+  const oracleRaw = process.env.ORACLE_PRIVATE_KEY;
+  const oracle = oracleRaw ? (normalizeKey(oracleRaw) ?? deployer) : deployer;
+  return [deployer, oracle];
+}
 
 const config: HardhatUserConfig = {
   solidity: {
@@ -53,17 +80,17 @@ const config: HardhatUserConfig = {
     "eth-sepolia": {
       url: process.env.SEPOLIA_RPC_URL ?? "https://rpc.sepolia.org",
       chainId: 11155111,
-      accounts: [DEPLOYER_PK, ORACLE_PK],
+      accounts: testnetAccounts(),
     },
     "arb-sepolia": {
       url: process.env.ARBITRUM_SEPOLIA_RPC_URL ?? "https://sepolia-rollup.arbitrum.io/rpc",
       chainId: 421614,
-      accounts: [DEPLOYER_PK, ORACLE_PK],
+      accounts: testnetAccounts(),
     },
     "base-sepolia": {
       url: process.env.BASE_SEPOLIA_RPC_URL ?? "https://sepolia.base.org",
       chainId: 84532,
-      accounts: [DEPLOYER_PK, ORACLE_PK],
+      accounts: testnetAccounts(),
     },
   },
 

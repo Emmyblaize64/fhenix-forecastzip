@@ -1,5 +1,5 @@
 import { ethers, network } from "hardhat";
-import { writeFileSync, mkdirSync, existsSync } from "fs";
+import { writeFileSync, readFileSync, mkdirSync, existsSync } from "fs";
 import { join } from "path";
 
 /**
@@ -105,12 +105,51 @@ async function main() {
   writeFileSync(filename, JSON.stringify(deployment, null, 2));
   console.log(`\n✓  Saved → deployments/${network.name}.json`);
 
-  console.log("\n─── Copy to web/.env.local ─────────────────────");
+  console.log("\n─── Contract addresses ──────────────────────────");
   console.log(`NEXT_PUBLIC_ROUND_MANAGER_ADDRESS=${roundManagerAddr}`);
   console.log(`NEXT_PUBLIC_PREDICTION_VAULT_ADDRESS=${vaultAddr}`);
   console.log(`NEXT_PUBLIC_SCORER_ADDRESS=${scorerAddr}`);
   console.log(`NEXT_PUBLIC_SCORE_REGISTRY_ADDRESS=${registryAddr}`);
   console.log("────────────────────────────────────────────────");
+
+  // ─── Auto-write contract addresses to .env.local ──────────────────────────
+  // Surgically updates only the four NEXT_PUBLIC contract address variables.
+  // Never reads or writes private keys or any other existing variables.
+  // Safe to fail — the deploy is already complete by this point.
+  try {
+    const envPath = join(__dirname, "../../.env.local");
+
+    const addressMap: Record<string, string> = {
+      NEXT_PUBLIC_ROUND_MANAGER_ADDRESS:    roundManagerAddr,
+      NEXT_PUBLIC_PREDICTION_VAULT_ADDRESS: vaultAddr,
+      NEXT_PUBLIC_SCORER_ADDRESS:           scorerAddr,
+      NEXT_PUBLIC_SCORE_REGISTRY_ADDRESS:   registryAddr,
+    };
+
+    const keys = Object.keys(addressMap);
+    const existing = existsSync(envPath) ? readFileSync(envPath, "utf8") : "";
+    const lines = existing.length > 0 ? existing.split("\n") : [];
+    const written = new Set<string>();
+
+    // Replace matching lines in-place; leave all other lines untouched
+    const updated = lines.map((line) => {
+      const key = keys.find((k) => line.startsWith(k + "="));
+      if (key) { written.add(key); return `${key}=${addressMap[key]}`; }
+      return line;
+    });
+
+    // Append any keys not already present in the file
+    for (const key of keys) {
+      if (!written.has(key)) updated.push(`${key}=${addressMap[key]}`);
+    }
+
+    writeFileSync(envPath, updated.join("\n"));
+    console.log("\n✓  Contract addresses written to .env.local");
+    console.log("   Restart the 'Start application' workflow to pick them up.\n");
+  } catch (err) {
+    console.warn("\n⚠  Could not write .env.local — copy the addresses above manually.");
+    console.warn(`   Reason: ${(err as Error).message}\n`);
+  }
 }
 
 main().catch((err) => { console.error(err); process.exit(1); });
