@@ -76,7 +76,7 @@ export function SubmitPredictionForm({ defaultRoundId }: { defaultRoundId?: numb
   const { client: cofheClient, connected: cofheConnected } = useCofheClient();
 
   // ── Live rounds from RoundManager ─────────────────────────────
-  const { data: rawRounds, isLoading: roundsLoading } = useRounds(0n, 50n);
+  const { data: rawRounds, isLoading: roundsLoading, isPending: roundsPending } = useRounds(0n, 50n);
   const allRounds = adaptContractRounds(rawRounds as any);
   const openRounds = allRounds.filter((r) => r.status === "open");
 
@@ -335,8 +335,10 @@ export function SubmitPredictionForm({ defaultRoundId }: { defaultRoundId?: numb
     );
   }
 
-  // Rounds loading
-  if (roundsLoading) {
+  // Rounds loading — check isPending too: on the very first render React Query
+  // has isPending=true but isLoading=false (fetch hasn't fired yet), which would
+  // otherwise fall through to "No Open Rounds" before the effect starts.
+  if (roundsLoading || roundsPending) {
     return (
       <div className="flex flex-col items-center justify-center py-16 gap-3">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />

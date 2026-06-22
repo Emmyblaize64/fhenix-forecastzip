@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Wallet, LogOut, Copy, ExternalLink, ChevronDown, AlertTriangle, Loader2 } from "lucide-react";
 import { useSwitchChain } from "wagmi";
 import { Button } from "@/components/ui/button";
@@ -84,6 +84,9 @@ export function WalletConnectButton() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => setMounted(true), []);
 
   const isSupported = isCofheSupportedChain(chainId);
 
@@ -96,7 +99,9 @@ export function WalletConnectButton() {
   };
 
   // ── Reconnecting skeleton ────────────────────────────────
-  if (isReconnecting) {
+  // Only show after mount — prevents SSR mismatch when a wallet is stored in
+  // localStorage (server: isReconnecting=false; client: isReconnecting=true).
+  if (mounted && isReconnecting) {
     return (
       <div className="flex items-center gap-2 rounded-md border border-border bg-muted/50 px-3 py-1.5 opacity-60">
         <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />

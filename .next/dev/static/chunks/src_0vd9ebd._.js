@@ -1384,7 +1384,7 @@ function SubmitPredictionForm({ defaultRoundId }) {
     const { isConnected, connect, address } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$hooks$2f$useWallet$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useWallet"])();
     const { client: cofheClient, connected: cofheConnected } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$hooks$2f$useCofheClient$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useCofheClient"])();
     // ── Live rounds from RoundManager ─────────────────────────────
-    const { data: rawRounds, isLoading: roundsLoading } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$contracts$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRounds"])(0n, 50n);
+    const { data: rawRounds, isLoading: roundsLoading, isPending: roundsPending } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$contracts$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRounds"])(0n, 50n);
     const allRounds = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$roundUtils$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["adaptContractRounds"])(rawRounds);
     const openRounds = allRounds.filter((r)=>r.status === "open");
     const contractsDeployed = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$contracts$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["isContractConfigured"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$contracts$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["CONTRACT_ADDRESSES"].RoundManager);
@@ -1993,8 +1993,10 @@ function SubmitPredictionForm({ defaultRoundId }) {
             columnNumber: 7
         }, this);
     }
-    // Rounds loading
-    if (roundsLoading) {
+    // Rounds loading — check isPending too: on the very first render React Query
+    // has isPending=true but isLoading=false (fetch hasn't fired yet), which would
+    // otherwise fall through to "No Open Rounds" before the effect starts.
+    if (roundsLoading || roundsPending) {
         return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
             className: "flex flex-col items-center justify-center py-16 gap-3",
             children: [
@@ -2002,7 +2004,7 @@ function SubmitPredictionForm({ defaultRoundId }) {
                     className: "h-6 w-6 animate-spin text-muted-foreground"
                 }, void 0, false, {
                     fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                    lineNumber: 342,
+                    lineNumber: 344,
                     columnNumber: 9
                 }, this),
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -2010,13 +2012,13 @@ function SubmitPredictionForm({ defaultRoundId }) {
                     children: "Loading rounds…"
                 }, void 0, false, {
                     fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                    lineNumber: 343,
+                    lineNumber: 345,
                     columnNumber: 9
                 }, this)
             ]
         }, void 0, true, {
             fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-            lineNumber: 341,
+            lineNumber: 343,
             columnNumber: 7
         }, this);
     }
@@ -2031,12 +2033,12 @@ function SubmitPredictionForm({ defaultRoundId }) {
                         className: "h-7 w-7 text-muted-foreground"
                     }, void 0, false, {
                         fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                        lineNumber: 353,
+                        lineNumber: 355,
                         columnNumber: 11
                     }, this)
                 }, void 0, false, {
                     fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                    lineNumber: 352,
+                    lineNumber: 354,
                     columnNumber: 9
                 }, this),
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2046,7 +2048,7 @@ function SubmitPredictionForm({ defaultRoundId }) {
                             children: "No Open Rounds"
                         }, void 0, false, {
                             fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                            lineNumber: 356,
+                            lineNumber: 358,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -2054,19 +2056,19 @@ function SubmitPredictionForm({ defaultRoundId }) {
                             children: "There are no active prediction rounds on-chain right now. Check back when the operator creates a new round."
                         }, void 0, false, {
                             fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                            lineNumber: 357,
+                            lineNumber: 359,
                             columnNumber: 11
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                    lineNumber: 355,
+                    lineNumber: 357,
                     columnNumber: 9
                 }, this)
             ]
         }, void 0, true, {
             fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-            lineNumber: 351,
+            lineNumber: 353,
             columnNumber: 7
         }, this);
     }
@@ -2081,7 +2083,7 @@ function SubmitPredictionForm({ defaultRoundId }) {
                         className: "h-4 w-4 text-cyan-400 flex-shrink-0 mt-0.5"
                     }, void 0, false, {
                         fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                        lineNumber: 371,
+                        lineNumber: 373,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2091,7 +2093,7 @@ function SubmitPredictionForm({ defaultRoundId }) {
                                 children: "FHE-encrypted submission"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                                lineNumber: 373,
+                                lineNumber: 375,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -2099,19 +2101,19 @@ function SubmitPredictionForm({ defaultRoundId }) {
                                 children: "Your price target is encrypted in your browser before it's sent to the blockchain. No one — not the protocol, not validators — can read it until the unlock date."
                             }, void 0, false, {
                                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                                lineNumber: 374,
+                                lineNumber: 376,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                        lineNumber: 372,
+                        lineNumber: 374,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                lineNumber: 370,
+                lineNumber: 372,
                 columnNumber: 7
             }, this),
             isConnected && !cofheConnected && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2121,7 +2123,7 @@ function SubmitPredictionForm({ defaultRoundId }) {
                         className: "h-4 w-4 text-amber-500 flex-shrink-0 animate-spin"
                     }, void 0, false, {
                         fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                        lineNumber: 384,
+                        lineNumber: 386,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -2129,13 +2131,13 @@ function SubmitPredictionForm({ defaultRoundId }) {
                         children: "Connecting to CoFHE network and fetching FHE keys…"
                     }, void 0, false, {
                         fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                        lineNumber: 385,
+                        lineNumber: 387,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                lineNumber: 383,
+                lineNumber: 385,
                 columnNumber: 9
             }, this),
             alreadySubmitted && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2145,7 +2147,7 @@ function SubmitPredictionForm({ defaultRoundId }) {
                         className: "h-4 w-4 text-amber-500 flex-shrink-0"
                     }, void 0, false, {
                         fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                        lineNumber: 394,
+                        lineNumber: 396,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -2153,13 +2155,13 @@ function SubmitPredictionForm({ defaultRoundId }) {
                         children: "You already sealed a prediction for this round. Each wallet may submit once per round."
                     }, void 0, false, {
                         fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                        lineNumber: 395,
+                        lineNumber: 397,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                lineNumber: 393,
+                lineNumber: 395,
                 columnNumber: 9
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2173,7 +2175,7 @@ function SubmitPredictionForm({ defaultRoundId }) {
                                 current: 1
                             }, void 0, false, {
                                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                                lineNumber: 404,
+                                lineNumber: 406,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ui$2f$label$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Label"], {
@@ -2181,13 +2183,13 @@ function SubmitPredictionForm({ defaultRoundId }) {
                                 children: "Select round"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                                lineNumber: 405,
+                                lineNumber: 407,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                        lineNumber: 403,
+                        lineNumber: 405,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ui$2f$select$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Select"], {
@@ -2198,12 +2200,12 @@ function SubmitPredictionForm({ defaultRoundId }) {
                                 className: "font-mono text-sm",
                                 children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ui$2f$select$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["SelectValue"], {}, void 0, false, {
                                     fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                                    lineNumber: 412,
+                                    lineNumber: 414,
                                     columnNumber: 13
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                                lineNumber: 411,
+                                lineNumber: 413,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ui$2f$select$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["SelectContent"], {
@@ -2217,31 +2219,31 @@ function SubmitPredictionForm({ defaultRoundId }) {
                                         ]
                                     }, r.id, true, {
                                         fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                                        lineNumber: 416,
+                                        lineNumber: 418,
                                         columnNumber: 15
                                     }, this))
                             }, void 0, false, {
                                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                                lineNumber: 414,
+                                lineNumber: 416,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                        lineNumber: 407,
+                        lineNumber: 409,
                         columnNumber: 9
                     }, this),
                     selectedRound && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(RoundPreview, {
                         round: selectedRound
                     }, void 0, false, {
                         fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                        lineNumber: 423,
+                        lineNumber: 425,
                         columnNumber: 27
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                lineNumber: 402,
+                lineNumber: 404,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2255,7 +2257,7 @@ function SubmitPredictionForm({ defaultRoundId }) {
                                 current: 1
                             }, void 0, false, {
                                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                                lineNumber: 429,
+                                lineNumber: 431,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ui$2f$label$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Label"], {
@@ -2264,13 +2266,13 @@ function SubmitPredictionForm({ defaultRoundId }) {
                                 children: "Your price target (USD)"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                                lineNumber: 430,
+                                lineNumber: 432,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                        lineNumber: 428,
+                        lineNumber: 430,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2281,7 +2283,7 @@ function SubmitPredictionForm({ defaultRoundId }) {
                                 children: "$"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                                lineNumber: 435,
+                                lineNumber: 437,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ui$2f$input$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Input"], {
@@ -2295,13 +2297,13 @@ function SubmitPredictionForm({ defaultRoundId }) {
                                 step: "0.01"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                                lineNumber: 438,
+                                lineNumber: 440,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                        lineNumber: 434,
+                        lineNumber: 436,
                         columnNumber: 9
                     }, this),
                     price && !isNaN(parseFloat(price)) && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -2313,19 +2315,19 @@ function SubmitPredictionForm({ defaultRoundId }) {
                                 children: "euint64 ciphertext"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                                lineNumber: 451,
+                                lineNumber: 453,
                                 columnNumber: 35
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                        lineNumber: 450,
+                        lineNumber: 452,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                lineNumber: 427,
+                lineNumber: 429,
                 columnNumber: 7
             }, this),
             selectedRound && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2339,7 +2341,7 @@ function SubmitPredictionForm({ defaultRoundId }) {
                                 children: "Participants"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                                lineNumber: 460,
+                                lineNumber: 462,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -2347,13 +2349,13 @@ function SubmitPredictionForm({ defaultRoundId }) {
                                 children: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$utils$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["formatCompactNumber"])(selectedRound.participantCount)
                             }, void 0, false, {
                                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                                lineNumber: 463,
+                                lineNumber: 465,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                        lineNumber: 459,
+                        lineNumber: 461,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2364,7 +2366,7 @@ function SubmitPredictionForm({ defaultRoundId }) {
                                 children: "Round ID"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                                lineNumber: 468,
+                                lineNumber: 470,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -2375,19 +2377,19 @@ function SubmitPredictionForm({ defaultRoundId }) {
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                                lineNumber: 471,
+                                lineNumber: 473,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                        lineNumber: 467,
+                        lineNumber: 469,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                lineNumber: 458,
+                lineNumber: 460,
                 columnNumber: 9
             }, this),
             isConnected ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ui$2f$button$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Button"], {
@@ -2401,14 +2403,14 @@ function SubmitPredictionForm({ defaultRoundId }) {
                         className: "h-4 w-4"
                     }, void 0, false, {
                         fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                        lineNumber: 494,
+                        lineNumber: 496,
                         columnNumber: 11
                     }, this),
                     alreadySubmitted ? "Already Submitted" : "Encrypt & Seal Prediction"
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                lineNumber: 480,
+                lineNumber: 482,
                 columnNumber: 9
             }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                 className: "space-y-3",
@@ -2420,7 +2422,7 @@ function SubmitPredictionForm({ defaultRoundId }) {
                                 className: "h-4 w-4 text-amber-500 flex-shrink-0"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                                lineNumber: 500,
+                                lineNumber: 502,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -2428,13 +2430,13 @@ function SubmitPredictionForm({ defaultRoundId }) {
                                 children: "Connect your wallet to submit a prediction."
                             }, void 0, false, {
                                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                                lineNumber: 501,
+                                lineNumber: 503,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                        lineNumber: 499,
+                        lineNumber: 501,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ui$2f$button$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Button"], {
@@ -2445,23 +2447,23 @@ function SubmitPredictionForm({ defaultRoundId }) {
                         children: "Connect Wallet to Submit"
                     }, void 0, false, {
                         fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                        lineNumber: 503,
+                        lineNumber: 505,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-                lineNumber: 498,
+                lineNumber: 500,
                 columnNumber: 9
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/predictions/SubmitPredictionForm.tsx",
-        lineNumber: 368,
+        lineNumber: 370,
         columnNumber: 5
     }, this);
 }
-_s1(SubmitPredictionForm, "ukUTF6cEe+33H4vkqVhRkxFx1So=", false, function() {
+_s1(SubmitPredictionForm, "zdeIYFizAHL/VGgM15W11u3BynY=", false, function() {
     return [
         __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$hooks$2f$useWallet$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useWallet"],
         __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$hooks$2f$useCofheClient$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useCofheClient"],

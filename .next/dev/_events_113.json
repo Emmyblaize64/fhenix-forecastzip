@@ -1,1 +1,1 @@
-[{"eventName":"NEXT_CLI_SESSION_STOPPED","payload":{"nextVersion":"16.2.9","nodeVersion":"v20.20.0","cliCommand":"dev","durationMilliseconds":150664,"turboFlag":true,"pagesDir":false,"appDir":true,"isRspack":false}}]
+[{"eventName":"NEXT_CLI_SESSION_STOPPED","payload":{"nextVersion":"16.2.9","nodeVersion":"v20.20.0","cliCommand":"dev","durationMilliseconds":1373066,"turboFlag":true,"pagesDir":false,"appDir":true,"isRspack":false}}]

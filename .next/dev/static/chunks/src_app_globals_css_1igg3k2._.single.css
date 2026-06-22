@@ -945,10 +945,6 @@ html {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.grid-cols-\[1fr_90px_80px_70px_70px\] {
-  grid-template-columns: 1fr 90px 80px 70px 70px;
-}
-
 .grid-cols-\[40px_1fr_100px_80px_100px\] {
   grid-template-columns: 40px 1fr 100px 80px 100px;
 }
@@ -2083,10 +2079,6 @@ html {
 
 .hover\:bg-muted:hover {
   background-color: hsl(var(--muted));
-}
-
-.hover\:bg-muted\/30:hover {
-  background-color: hsl(var(--muted) / .3);
 }
 
 .hover\:bg-muted\/50:hover {
