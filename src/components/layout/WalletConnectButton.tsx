@@ -88,6 +88,27 @@ export function WalletConnectButton() {
 
   useEffect(() => setMounted(true), []);
 
+  // ── SSR / pre-mount placeholder ──────────────────────────
+  // The server has no knowledge of localStorage wallet state, so it always
+  // renders as disconnected. The client may immediately be reconnecting or
+  // already connected (different elements). Returning a stable placeholder
+  // until after mount eliminates all hydration mismatches regardless of the
+  // wallet's connection state.
+  if (!mounted) {
+    return (
+      <Button
+        variant="brand"
+        size="sm"
+        disabled
+        className="gap-2 font-mono text-xs tracking-wide opacity-0 pointer-events-none"
+        aria-hidden="true"
+      >
+        <Wallet className="h-3.5 w-3.5" />
+        Connect Wallet
+      </Button>
+    );
+  }
+
   const isSupported = isCofheSupportedChain(chainId);
 
   const handleCopy = () => {
@@ -99,9 +120,7 @@ export function WalletConnectButton() {
   };
 
   // ── Reconnecting skeleton ────────────────────────────────
-  // Only show after mount — prevents SSR mismatch when a wallet is stored in
-  // localStorage (server: isReconnecting=false; client: isReconnecting=true).
-  if (mounted && isReconnecting) {
+  if (isReconnecting) {
     return (
       <div className="flex items-center gap-2 rounded-md border border-border bg-muted/50 px-3 py-1.5 opacity-60">
         <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />

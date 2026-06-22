@@ -1175,6 +1175,35 @@ function WalletConnectButton() {
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useEffect"])({
         "WalletConnectButton.useEffect": ()=>setMounted(true)
     }["WalletConnectButton.useEffect"], []);
+    // ── SSR / pre-mount placeholder ──────────────────────────
+    // The server has no knowledge of localStorage wallet state, so it always
+    // renders as disconnected. The client may immediately be reconnecting or
+    // already connected (different elements). Returning a stable placeholder
+    // until after mount eliminates all hydration mismatches regardless of the
+    // wallet's connection state.
+    if (!mounted) {
+        return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ui$2f$button$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Button"], {
+            variant: "brand",
+            size: "sm",
+            disabled: true,
+            className: "gap-2 font-mono text-xs tracking-wide opacity-0 pointer-events-none",
+            "aria-hidden": "true",
+            children: [
+                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$wallet$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Wallet$3e$__["Wallet"], {
+                    className: "h-3.5 w-3.5"
+                }, void 0, false, {
+                    fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
+                    lineNumber: 106,
+                    columnNumber: 9
+                }, this),
+                "Connect Wallet"
+            ]
+        }, void 0, true, {
+            fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
+            lineNumber: 99,
+            columnNumber: 7
+        }, this);
+    }
     const isSupported = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$wagmi$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$locals$3e$__["isCofheSupportedChain"])(chainId);
     const handleCopy = ()=>{
         if (address) {
@@ -1184,9 +1213,7 @@ function WalletConnectButton() {
         }
     };
     // ── Reconnecting skeleton ────────────────────────────────
-    // Only show after mount — prevents SSR mismatch when a wallet is stored in
-    // localStorage (server: isReconnecting=false; client: isReconnecting=true).
-    if (mounted && isReconnecting) {
+    if (isReconnecting) {
         return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
             className: "flex items-center gap-2 rounded-md border border-border bg-muted/50 px-3 py-1.5 opacity-60",
             children: [
@@ -1194,7 +1221,7 @@ function WalletConnectButton() {
                     className: "h-3.5 w-3.5 animate-spin text-muted-foreground"
                 }, void 0, false, {
                     fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                    lineNumber: 107,
+                    lineNumber: 126,
                     columnNumber: 9
                 }, this),
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1202,13 +1229,13 @@ function WalletConnectButton() {
                     children: "Reconnecting…"
                 }, void 0, false, {
                     fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                    lineNumber: 108,
+                    lineNumber: 127,
                     columnNumber: 9
                 }, this)
             ]
         }, void 0, true, {
             fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-            lineNumber: 106,
+            lineNumber: 125,
             columnNumber: 7
         }, this);
     }
@@ -1224,14 +1251,14 @@ function WalletConnectButton() {
                     className: "h-3.5 w-3.5"
                 }, void 0, false, {
                     fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                    lineNumber: 124,
+                    lineNumber: 143,
                     columnNumber: 9
                 }, this),
                 "Connect Wallet"
             ]
         }, void 0, true, {
             fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-            lineNumber: 118,
+            lineNumber: 137,
             columnNumber: 7
         }, this);
     }
@@ -1250,12 +1277,12 @@ function WalletConnectButton() {
                             children: address ? address.slice(2, 4).toUpperCase() : "??"
                         }, void 0, false, {
                             fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                            lineNumber: 145,
+                            lineNumber: 164,
                             columnNumber: 11
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                        lineNumber: 144,
+                        lineNumber: 163,
                         columnNumber: 9
                     }, this),
                     !isSupported ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1265,7 +1292,7 @@ function WalletConnectButton() {
                                 className: "h-3 w-3"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                                lineNumber: 153,
+                                lineNumber: 172,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1273,33 +1300,33 @@ function WalletConnectButton() {
                                 children: "Wrong Network"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                                lineNumber: 154,
+                                lineNumber: 173,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                        lineNumber: 152,
+                        lineNumber: 171,
                         columnNumber: 11
                     }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                         className: "hidden sm:inline",
                         children: displayAddress
                     }, void 0, false, {
                         fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                        lineNumber: 157,
+                        lineNumber: 176,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$chevron$2d$down$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__ChevronDown$3e$__["ChevronDown"], {
                         className: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$utils$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["cn"])("h-3 w-3 transition-transform duration-200", menuOpen && "rotate-180")
                     }, void 0, false, {
                         fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                        lineNumber: 160,
+                        lineNumber: 179,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                lineNumber: 134,
+                lineNumber: 153,
                 columnNumber: 7
             }, this),
             menuOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Fragment"], {
@@ -1309,7 +1336,7 @@ function WalletConnectButton() {
                         onClick: ()=>setMenuOpen(false)
                     }, void 0, false, {
                         fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                        lineNumber: 172,
+                        lineNumber: 191,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1317,7 +1344,7 @@ function WalletConnectButton() {
                         children: [
                             !isSupported && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(WrongNetworkBanner, {}, void 0, false, {
                                 fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                                lineNumber: 180,
+                                lineNumber: 199,
                                 columnNumber: 30
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1333,12 +1360,12 @@ function WalletConnectButton() {
                                                     children: address ? address.slice(2, 4).toUpperCase() : "??"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                                                    lineNumber: 186,
+                                                    lineNumber: 205,
                                                     columnNumber: 19
                                                 }, this)
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                                                lineNumber: 185,
+                                                lineNumber: 204,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1349,7 +1376,7 @@ function WalletConnectButton() {
                                                         children: displayAddress
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                                                        lineNumber: 191,
+                                                        lineNumber: 210,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -1357,32 +1384,32 @@ function WalletConnectButton() {
                                                         children: address ? (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$utils$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["truncateAddress"])(address, 8) : ""
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                                                        lineNumber: 194,
+                                                        lineNumber: 213,
                                                         columnNumber: 19
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                                                lineNumber: 190,
+                                                lineNumber: 209,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                                        lineNumber: 184,
+                                        lineNumber: 203,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(ChainBadge, {
                                         chainId: chainId
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                                        lineNumber: 199,
+                                        lineNumber: 218,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                                lineNumber: 183,
+                                lineNumber: 202,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1396,14 +1423,14 @@ function WalletConnectButton() {
                                                 className: "h-3.5 w-3.5"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                                                lineNumber: 208,
+                                                lineNumber: 227,
                                                 columnNumber: 17
                                             }, this),
                                             copied ? "Copied!" : "Copy address"
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                                        lineNumber: 204,
+                                        lineNumber: 223,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("a", {
@@ -1417,21 +1444,21 @@ function WalletConnectButton() {
                                                 className: "h-3.5 w-3.5"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                                                lineNumber: 219,
+                                                lineNumber: 238,
                                                 columnNumber: 17
                                             }, this),
                                             "View on Explorer"
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                                        lineNumber: 212,
+                                        lineNumber: 231,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                         className: "my-1 h-px bg-border"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                                        lineNumber: 223,
+                                        lineNumber: 242,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1445,26 +1472,26 @@ function WalletConnectButton() {
                                                 className: "h-3.5 w-3.5"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                                                lineNumber: 232,
+                                                lineNumber: 251,
                                                 columnNumber: 17
                                             }, this),
                                             "Disconnect"
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                                        lineNumber: 225,
+                                        lineNumber: 244,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                                lineNumber: 203,
+                                lineNumber: 222,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-                        lineNumber: 177,
+                        lineNumber: 196,
                         columnNumber: 11
                     }, this)
                 ]
@@ -1472,7 +1499,7 @@ function WalletConnectButton() {
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/layout/WalletConnectButton.tsx",
-        lineNumber: 132,
+        lineNumber: 151,
         columnNumber: 5
     }, this);
 }
